@@ -2,6 +2,7 @@ package com.example.api.service;
 
 import com.example.api.entity.Employee;
 import com.example.api.repository.EmployeeRepository;
+import com.example.api.repository.OrganisationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,7 @@ import java.util.Optional;
 public class EmployeeService {
     
     private final EmployeeRepository employeeRepository;
+    private final OrganisationRepository organisationRepository;
     
     public List<Employee> getAllEmployees() {
         return employeeRepository.findAll();
@@ -31,6 +33,14 @@ public class EmployeeService {
         if (existingEmployee.isPresent()) {
             throw new IllegalArgumentException("Employee with email " + employee.getEmail() + " already exists");
         }
+        
+        if (employee.getOrganisationId() != null) {
+            boolean organisationExists = organisationRepository.existsById(employee.getOrganisationId());
+            if (!organisationExists) {
+                throw new EntityNotFoundException("Organisation not found with id: " + employee.getOrganisationId());
+            }
+        }
+        
         return employeeRepository.save(employee);
     }
     
@@ -41,6 +51,13 @@ public class EmployeeService {
             Optional<Employee> existingEmployee = employeeRepository.findByEmail(updatedEmployee.getEmail());
             if (existingEmployee.isPresent()) {
                 throw new IllegalArgumentException("Email " + updatedEmployee.getEmail() + " is already in use");
+            }
+        }
+        
+        if (updatedEmployee.getOrganisationId() != null) {
+            boolean organisationExists = organisationRepository.existsById(updatedEmployee.getOrganisationId());
+            if (!organisationExists) {
+                throw new EntityNotFoundException("Organisation not found with id: " + updatedEmployee.getOrganisationId());
             }
         }
         
